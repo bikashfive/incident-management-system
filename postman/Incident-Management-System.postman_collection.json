@@ -1,0 +1,35 @@
+{
+  "info": {
+    "name": "Incident Management System",
+    "description": "Postman collection for the Java Spring Boot Incident Management System assignment.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" },
+    { "key": "incidentId", "value": "" },
+    { "key": "resetToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        { "name": "Register User", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Aarav Sharma\",\n  \"email\": \"aarav@example.com\",\n  \"phoneNumber\": \"9876543210\",\n  \"password\": \"StrongPass@123\",\n  \"address\": \"12 MG Road\",\n  \"pinCode\": \"110001\",\n  \"city\": \"New Delhi\",\n  \"country\": \"India\"\n}" }, "url": "{{baseUrl}}/api/auth/register" }, "response": [] },
+        { "name": "Login", "event": [{ "listen": "test", "script": { "exec": ["const data = pm.response.json();", "if (data.token) pm.collectionVariables.set('token', data.token);"] } }], "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"aarav@example.com\",\n  \"password\": \"StrongPass@123\"\n}" }, "url": "{{baseUrl}}/api/auth/login" } },
+        { "name": "Forgot Password (demo)", "event": [{ "listen": "test", "script": { "exec": ["const message = pm.response.json().message || '';", "const match = message.match(/[0-9a-f-]{36}/i);", "if (match) pm.collectionVariables.set('resetToken', match[0]);"] } }], "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"aarav@example.com\"\n}" }, "url": "{{baseUrl}}/api/auth/forgot-password" } },
+        { "name": "Reset Password", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"token\": \"{{resetToken}}\",\n  \"newPassword\": \"NewStrongPass@123\"\n}" }, "url": "{{baseUrl}}/api/auth/reset-password" } }
+      ]
+    },
+    {
+      "name": "Incidents (JWT required)",
+      "item": [
+        { "name": "Create Incident", "event": [{ "listen": "test", "script": { "exec": ["const data = pm.response.json();", "if (data.incidentId) pm.collectionVariables.set('incidentId', data.incidentId);"] } }], "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"incidentType\": \"ENTERPRISE\",\n  \"personName\": \"Rohan Mehta\",\n  \"personEmail\": \"rohan@example.com\",\n  \"personPhone\": \"9876501234\",\n  \"details\": \"Unable to access the employee portal.\",\n  \"priority\": \"HIGH\",\n  \"status\": \"OPEN\"\n}" }, "url": "{{baseUrl}}/api/incidents" } },
+        { "name": "List My Incidents", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "GET", "url": "{{baseUrl}}/api/incidents" } },
+        { "name": "Search Incident by ID", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "GET", "url": "{{baseUrl}}/api/incidents/{{incidentId}}" } },
+        { "name": "Update Incident", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"incidentType\": \"ENTERPRISE\",\n  \"personName\": \"Rohan Mehta\",\n  \"personEmail\": \"rohan@example.com\",\n  \"personPhone\": \"9876501234\",\n  \"details\": \"Employee portal access restored; monitoring.\",\n  \"priority\": \"MEDIUM\",\n  \"status\": \"IN_PROGRESS\"\n}" }, "url": "{{baseUrl}}/api/incidents/{{incidentId}}" } },
+        { "name": "Reporter Auto-fill Lookup", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "GET", "url": "{{baseUrl}}/api/incidents/reporter-lookup?email=rohan@example.com" } }
+      ]
+    },
+    { "name": "PIN Code Lookup", "request": { "method": "GET", "url": "{{baseUrl}}/api/locations/pincode/110001" } }
+  ]
+}
